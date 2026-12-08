@@ -40,11 +40,14 @@ from ultralytics.utils.torch_utils import unwrap_model
 
 from run_pilot_s4 import (
     DATA_DIR,
+    DEFAULT_DEPTH_ENCODING,
     FIG_DIR,
     META_PATH,
     METRICS_DIR,
     RGB_YAML,
-    RGBD_YAML,
+    RGBD_DIRS,
+    RGBD_YAMLS,
+    RUN_SUFFIX,
     RUNS_DIR,
     WEIGHTS_PT,
     benchmark_fps_and_params,
@@ -54,7 +57,7 @@ from run_pilot_s4 import (
     rasterize_gt_mask,
     run_ultralytics_val,
 )
-from vg_sa_gate_model import DualBranchYOLO26Seg
+from vg_sa_gate_model import DEPTH_ENCODINGS, DualBranchYOLO26Seg
 
 CONDITIONS_CSV = DATA_DIR / "pothrgbd_test_conditions.csv"
 
@@ -156,6 +159,7 @@ def make_m4_v2_trainer(
     neck_lr_mult: float = 1.00,
     gate_lr_mult: float = 1.50,
     init_rgb_ckpt: str | None = None,
+    depth_encoding: str = DEFAULT_DEPTH_ENCODING,
 ):
     """Trainer M4_v2 (DualBranchYOLO26Seg vg_sa_gate_v2) 2-tahap + differential LR + 2-way aug."""
 
@@ -176,6 +180,7 @@ def make_m4_v2_trainer(
                     verbose=verbose,
                     fusion_mode="vg_sa_gate_v2",
                     depth_dropout_p=0.0,
+                    depth_encoding=depth_encoding,
                 )
             )
             if init_rgb_ckpt:
@@ -395,11 +400,13 @@ def train_m4_v2(
     scale: float = 0.25,
     translate: float = 0.08,
     init_rgb_ckpt: str | None = None,
+    depth_encoding: str = DEFAULT_DEPTH_ENCODING,
 ):
     t0 = time.perf_counter()
     print(
         f"\n================ MELATIH M4_v2 ({run_name}, {epochs} epoch, lr0={lr0}, "
         f"freeze={warmup_freeze}, drop=0->{max_drop}@{ramp_end}, scale={scale}, shadow_p={shadow_p}, "
+        f"depth={depth_encoding}, "
         f"init_rgb={pathlib.Path(init_rgb_ckpt).parent.parent.name if init_rgb_ckpt else 'COCO'}) ================",
         flush=True,
     )
@@ -412,9 +419,10 @@ def train_m4_v2(
         neck_lr_mult=neck_lr_mult,
         gate_lr_mult=gate_lr_mult,
         init_rgb_ckpt=init_rgb_ckpt,
+        depth_encoding=depth_encoding,
     )
     args = fair_v2_train_args(
-        RGBD_YAML, run_name, epochs, batch,
+        RGBD_YAMLS[depth_encoding], run_name, epochs, batch,
         freeze=(24 if init_rgb_ckpt else 11) if warmup_freeze > 0 else 0,
         lr0=lr0, lrf=lrf, weight_decay=weight_decay, scale=scale, translate=translate,
     )
@@ -451,18 +459,20 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
     eff = {}
     models = {}
     gamma_stats = {}
+    encodings = {}
 
     for key, label, ckpt, ch in active:
-        yaml_p = RGB_YAML if ch == 3 else RGBD_YAML
-        print(f"[VAL] {key}: {label} ({ckpt.parent.parent.name}) ...", flush=True)
+        raw = torch.load(ckpt, map_location=device, weights_only=False)
+        m = raw["model"].float().to(device).eval()
+        models[key] = m
+        encodings[key] = getattr(m, "depth_encoding", "abs_u8") if ch == 4 else None
+
+        yaml_p = RGB_YAML if ch == 3 else RGBD_YAMLS[encodings[key]]
+        print(f"[VAL] {key}: {label} ({ckpt.parent.parent.name}, depth={encodings[key]}) ...", flush=True)
         val_metrics[key] = run_ultralytics_val(ckpt, yaml_p, f"{key}_test")
 
         params, fps = benchmark_fps_and_params(ckpt, ch, device)
         eff[key] = {"params": params, "params_m": round(params / 1e6, 3), "fps": round(fps, 1)}
-
-        raw = torch.load(ckpt, map_location=device, weights_only=False)
-        m = raw["model"].float().to(device).eval()
-        models[key] = m
 
         if hasattr(m, "gate_p3") and hasattr(m.gate_p3, "gamma"):
             gamma_stats[key] = {}
@@ -478,8 +488,8 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
 
     # Evaluasi Pixel-level & strata
     rgb_img_dir = DATA_DIR / "pothrgbd_rgb/images/test"
-    rgbd_img_dir = DATA_DIR / "pothrgbd_rgbd/images/test"
     lbl_dir = DATA_DIR / "pothrgbd_rgb/labels/test"
+    used_encodings = sorted({enc for enc in encodings.values() if enc})
 
     strata_scores = {
         k: {"all": [], "shadow": [], "high_zero": [], "real_wet": [], "real_dry": []}
@@ -491,15 +501,17 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
         img_key = rec["key"]
         gt = rasterize_gt_mask(lbl_dir / f"{img_key}.txt", 480, 640)
         bgr = cv2.imread(str(rgb_img_dir / f"{img_key}.png"), cv2.IMREAD_COLOR)
-        rgbd = cv2.imread(str(rgbd_img_dir / f"{img_key}.png"), cv2.IMREAD_UNCHANGED)
 
         t_rgb = torch.from_numpy(bgr[:, :, ::-1].copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
-        t_rgbd = torch.from_numpy(rgbd.copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
+        t_rgbd = {}
+        for enc in used_encodings:
+            rgbd = cv2.imread(str(DATA_DIR / RGBD_DIRS[enc] / "images/test" / f"{img_key}.png"), cv2.IMREAD_UNCHANGED)
+            t_rgbd[enc] = torch.from_numpy(rgbd.copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
 
         preds_clean = {}
         cond = cond_map.get(img_key, "")
         for key, _, _, ch in active:
-            inp = t_rgb if ch == 3 else t_rgbd
+            inp = t_rgb if ch == 3 else t_rgbd[encodings[key]]
             pred = infer_binary_mask(models[key], inp, conf=0.25)
             preds_clean[key] = pred
 
@@ -580,7 +592,7 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
                     }
                 )
 
-            t_corr = t_rgbd.clone()
+            t_corr = {}
             spike_mask = torch.from_numpy((rng.random((480, 640)) < rate * 0.45).astype(np.float32)).to(device)
             spike_vals = torch.from_numpy(rng.uniform(0.15, 1.0, (480, 640)).astype(np.float32)).to(device)
             zero_mask = torch.from_numpy((rng.random((480, 640)) >= rate * 0.45).astype(np.float32)).to(device)
@@ -595,11 +607,13 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
                     max(0, cy - bh // 2) : min(480, cy + bh // 2),
                     max(0, cx - bw // 2) : min(640, cx + bw // 2),
                 ] = 0.0
-            d_new = t_corr[0, 3] * (1.0 - spike_mask) + spike_vals * spike_mask
-            t_corr[0, 3] = d_new * zero_mask
+            for enc, t_clean in t_rgbd.items():
+                t_corr[enc] = t_clean.clone()
+                d_new = t_corr[enc][0, 3] * (1.0 - spike_mask) + spike_vals * spike_mask
+                t_corr[enc][0, 3] = d_new * zero_mask
 
             for k in rgbd_keys:
-                pm = infer_binary_mask(models[k], t_corr, conf=0.25)
+                pm = infer_binary_mask(models[k], t_corr[encodings[k]], conf=0.25)
                 inter = float((pm & gt).sum())
                 union = float((pm | gt).sum())
                 scores_m[k].append(
@@ -637,6 +651,7 @@ def evaluate_models(specs: list[tuple[str, str, pathlib.Path, int]], meta: dict)
         "stress_wilcoxon": stress_wilcoxon,
         "efficiency": eff,
         "gamma_stats": gamma_stats,
+        "depth_encodings": encodings,
     }
 
 
@@ -763,13 +778,17 @@ def main():
     parser.add_argument("--init-rgb-ckpt", type=str, default="", help="Path ckpt RGB Stage-1 untuk warm-start M4_v2")
     parser.add_argument("--tag", type=str, default="e80b", help="Suffix nama folder run agar tak menimpa run lama")
     parser.add_argument("--only", type=str, default="", help="Latih salah satu: M0_v2 atau M4_v2")
+    parser.add_argument("--depth-encoding", choices=DEPTH_ENCODINGS, default=DEFAULT_DEPTH_ENCODING,
+                        help="Kanal depth M4_v2: plane_residual_u8 (default, pothrgbd_rgbd_plane) atau abs_u8 (data lama); "
+                             "run & metrik plane diberi akhiran _plane")
     parser.add_argument("--skip-train", action="store_true")
     parser.add_argument("--no-eval", action="store_true")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
+    suffix = RUN_SUFFIX[args.depth_encoding]
     m0_run = args.m0_ref_run if args.m0_ref_run else f"M0_rgb_v2_{args.tag}"
-    m4_run = f"M4_v2_vg_sa_gate_{args.tag}"
+    m4_run = f"M4_v2_vg_sa_gate_{args.tag}{suffix}"
 
     only_set = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else {"M0_v2", "M4_v2"}
 
@@ -805,6 +824,7 @@ def main():
                         scale=args.scale,
                         translate=args.translate,
                         init_rgb_ckpt=args.init_rgb_ckpt or None,
+                        depth_encoding=args.depth_encoding,
                     )
                 else:
                     print(f"[SKIP] {m4_run} sudah selesai {args.epochs} epoch.")
@@ -841,6 +861,7 @@ def main():
                     "--translate", str(args.translate),
                     "--tag", args.tag,
                     "--only", target,
+                    "--depth-encoding", args.depth_encoding,
                     "--no-eval",
                 ]
                 if args.m0_ref_run:
@@ -872,13 +893,14 @@ def main():
         "shadow_p": args.shadow_p,
         "backbone_lr_mult": args.backbone_lr_mult,
         "gate_lr_mult": args.gate_lr_mult,
+        "depth_encoding": args.depth_encoding,
         "m0_run": m0_run,
         "m4_run": m4_run,
     }
 
-    out_json = METRICS_DIR / f"m4_v2_tuning_{args.tag}.json"
+    out_json = METRICS_DIR / f"m4_v2_tuning_{args.tag}{suffix}.json"
     out_json.write_text(json.dumps(res, indent=2), encoding="utf-8")
-    fig_path = FIG_DIR / f"m4_v2_comparison_{args.tag}.png"
+    fig_path = FIG_DIR / f"m4_v2_comparison_{args.tag}{suffix}.png"
     make_comparison_figure(res, fig_path)
 
     print(f"\n=== HASIL TUNING TERSIMPAN DI: {out_json} ===", flush=True)

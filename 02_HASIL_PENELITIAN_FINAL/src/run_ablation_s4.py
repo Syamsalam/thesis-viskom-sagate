@@ -18,6 +18,12 @@ Kelompok Eksperimen (10 Model):
    - M4 : VG-SA-Gate Penuh (P3-P5, tanpa Random Depth-Dropout) [reuse checkpoint pilot]
 4. Solusi Ketahanan Permukaan Basah (Random Depth-Dropout Augmentation):
    - M4_dd: VG-SA-Gate Penuh (P3-P5) + Random Depth-Dropout (p=0.35 saat pelatihan)
+
+Kanal depth (--depth-encoding):
+   - plane_residual_u8 (default): pothrgbd_rgbd_plane, depth diregistrasi + selisih bidang jalan 1 mm/level.
+     Semua model RGB-D (M1-M4_dd) dilatih ulang dengan akhiran run "_plane"; metrik ke ablation_metrics_plane.json.
+   - abs_u8: data lama pothrgbd_rgbd; mereproduksi ablasi pra-penelitian (M1 & M4 memakai ulang checkpoint pilot).
+   Model RGB-only (B1, B2, M0) sama untuk kedua encoding.
 """
 
 from __future__ import annotations
@@ -45,13 +51,17 @@ from ultralytics.models.yolo.segment import SegmentationTrainer
 
 from run_pilot_s4 import (
     DATA_DIR,
+    DEFAULT_DEPTH_ENCODING,
     FIG_DIR,
     META_PATH,
     METRICS_DIR,
     RGB_YAML,
-    RGBD_YAML,
+    RGBD_DIRS,
+    RGBD_YAMLS,
+    RUN_SUFFIX,
     RUNS_DIR,
     WEIGHTS_PT,
+    EarlyFusionSegTrainer,
     benchmark_fps_and_params,
     boundary_f1,
     common_train_args,
@@ -59,12 +69,12 @@ from run_pilot_s4 import (
     rasterize_gt_mask,
     run_ultralytics_val,
 )
-from vg_sa_gate_model import DualBranchYOLO26Seg
+from vg_sa_gate_model import DEPTH_ENCODINGS, DualBranchYOLO26Seg
 
 WEIGHTS_DIR = DATA_DIR / "weights"
 
 
-def make_dual_branch_trainer(fusion_mode: str, depth_dropout_p: float = 0.0):
+def make_dual_branch_trainer(fusion_mode: str, depth_dropout_p: float = 0.0, depth_encoding: str = DEFAULT_DEPTH_ENCODING):
     """Factory trainer Ultralytics untuk varian DualBranchYOLO26Seg."""
 
     class CustomDualBranchTrainer(SegmentationTrainer):
@@ -80,12 +90,25 @@ def make_dual_branch_trainer(fusion_mode: str, depth_dropout_p: float = 0.0):
                     verbose=verbose,
                     fusion_mode=fusion_mode,
                     depth_dropout_p=depth_dropout_p,
+                    depth_encoding=depth_encoding,
                 )
             )
             model.load(pre)
             return model
 
     return CustomDualBranchTrainer
+
+
+def make_early_fusion_trainer(depth_encoding: str):
+    """Trainer M1 (Early Fusion 4-kanal) yang mencatat encoding depth di checkpoint untuk evaluasi."""
+
+    class EncodedEarlyFusionTrainer(EarlyFusionSegTrainer):
+        def get_model(self, cfg=None, weights=None, verbose: bool = True):
+            model = super().get_model(cfg=cfg, weights=weights, verbose=verbose)
+            model.depth_encoding = depth_encoding
+            return model
+
+    return EncodedEarlyFusionTrainer
 
 
 MODEL_SPECS = [
@@ -103,6 +126,21 @@ MODEL_SPECS = [
 ]
 
 
+def model_specs(depth_encoding: str) -> list[tuple]:
+    """MODEL_SPECS untuk encoding tertentu: run RGB-D non-abs_u8 diberi akhiran & dilatih ulang (tanpa reuse pilot)."""
+    suffix = RUN_SUFFIX[depth_encoding]
+    specs = []
+    for key, run_name, label, ch, kind, extra in MODEL_SPECS:
+        if ch == 4 and suffix:
+            run_name += suffix
+            if key == "M1":
+                kind, extra = "early_fusion", {}
+            elif key == "M4":
+                kind, extra = "dual_branch", {"fusion_mode": "vg_sa_gate", "depth_dropout_p": 0.0}
+        specs.append((key, run_name, label, ch, kind, extra))
+    return specs
+
+
 def is_run_complete(run_dir: pathlib.Path, epochs: int) -> bool:
     ckpt = run_dir / "weights/best.pt"
     csv_p = run_dir / "results.csv"
@@ -112,9 +150,10 @@ def is_run_complete(run_dir: pathlib.Path, epochs: int) -> bool:
     return (len(lines) - 1) >= epochs
 
 
-def train_single(key: str, run_name: str, label: str, kind: str, extra: dict, epochs: int, batch: int):
+def train_single(key: str, run_name: str, label: str, kind: str, extra: dict, epochs: int, batch: int,
+                 depth_encoding: str = DEFAULT_DEPTH_ENCODING):
     t0 = time.perf_counter()
-    print(f"\n================ MELATIH {key}: {label} ({epochs} epoch) ================", flush=True)
+    print(f"\n================ MELATIH {key}: {label} ({epochs} epoch, depth={depth_encoding}) ================", flush=True)
     if kind == "rgb_yolo":
         w_path = extra["weights"]
         m = YOLO(w_path)
@@ -123,12 +162,16 @@ def train_single(key: str, run_name: str, label: str, kind: str, extra: dict, ep
         args["plots"] = False
         args.pop("model")
         m.train(**args)
-    elif kind == "dual_branch":
-        trainer_cls = make_dual_branch_trainer(
-            fusion_mode=extra["fusion_mode"],
-            depth_dropout_p=extra["depth_dropout_p"],
-        )
-        args = common_train_args(RGBD_YAML, run_name, epochs, batch)
+    elif kind in ("dual_branch", "early_fusion"):
+        if kind == "dual_branch":
+            trainer_cls = make_dual_branch_trainer(
+                fusion_mode=extra["fusion_mode"],
+                depth_dropout_p=extra["depth_dropout_p"],
+                depth_encoding=depth_encoding,
+            )
+        else:
+            trainer_cls = make_early_fusion_trainer(depth_encoding)
+        args = common_train_args(RGBD_YAMLS[depth_encoding], run_name, epochs, batch)
         args["cache"] = False
         args["plots"] = False
         trainer = trainer_cls(overrides=args)
@@ -139,9 +182,10 @@ def train_single(key: str, run_name: str, label: str, kind: str, extra: dict, ep
     print(f"[SELESAI] {key} ({label}) dalam {dt/60:.1f} menit.", flush=True)
 
 
-def train_all(epochs: int, batch: int, only_keys: set[str] | None = None, skip_train: bool = False) -> dict[str, pathlib.Path]:
+def train_all(epochs: int, batch: int, only_keys: set[str] | None = None, skip_train: bool = False,
+              depth_encoding: str = DEFAULT_DEPTH_ENCODING) -> dict[str, pathlib.Path]:
     ckpts: dict[str, pathlib.Path] = {}
-    for key, run_name, label, ch, kind, extra in MODEL_SPECS:
+    for key, run_name, label, ch, kind, extra in model_specs(depth_encoding):
         run_dir = RUNS_DIR / run_name
         ckpt = run_dir / "weights/best.pt"
         ckpts[key] = ckpt
@@ -161,7 +205,7 @@ def train_all(epochs: int, batch: int, only_keys: set[str] | None = None, skip_t
         # Jika dipanggil untuk 1 model spesifik (--only K), latih langsung;
         # jika dipanggil multi-model, jalankan subprocess bersih per model agar RAM/VRAM 100% bebas OOM.
         if only_keys is not None and len(only_keys) == 1:
-            train_single(key, run_name, label, kind, extra, epochs, batch)
+            train_single(key, run_name, label, kind, extra, epochs, batch, depth_encoding)
             gc.collect()
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
@@ -172,6 +216,7 @@ def train_all(epochs: int, batch: int, only_keys: set[str] | None = None, skip_t
                 "--epochs", str(epochs),
                 "--batch", str(batch),
                 "--only", key,
+                "--depth-encoding", depth_encoding,
                 "--no-eval",
             ]
             subprocess.run(cmd, check=True)
@@ -179,32 +224,34 @@ def train_all(epochs: int, batch: int, only_keys: set[str] | None = None, skip_t
     return ckpts
 
 
-def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict) -> dict:
+def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict, specs: list[tuple]) -> dict:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     records = [r for r in meta["records"] if r["split"] == "test"]
 
-    active_specs = [s for s in MODEL_SPECS if ckpts[s[0]].exists()]
+    active_specs = [s for s in specs if ckpts[s[0]].exists()]
     active_keys = [s[0] for s in active_specs]
 
-    # 1. Evaluasi Resmi Ultralytics + Efisiensi
+    # 1. Evaluasi Resmi Ultralytics + Efisiensi (dataset RGB-D dipilih dari encoding yang tersimpan di checkpoint)
     val_metrics = {}
     eff = {}
     models = {}
+    encodings = {}
     for key, run_name, label, ch, kind, extra in active_specs:
-        yaml_p = RGB_YAML if ch == 3 else RGBD_YAML
-        print(f"[VAL] {key}: {label} ...", flush=True)
+        raw = torch.load(ckpts[key], map_location=device, weights_only=False)
+        models[key] = raw["model"].float().to(device).eval()
+        encodings[key] = getattr(models[key], "depth_encoding", "abs_u8") if ch == 4 else None
+
+        yaml_p = RGB_YAML if ch == 3 else RGBD_YAMLS[encodings[key]]
+        print(f"[VAL] {key}: {label} (depth={encodings[key]}) ...", flush=True)
         val_metrics[key] = run_ultralytics_val(ckpts[key], yaml_p, f"{key}_test")
 
         params, fps = benchmark_fps_and_params(ckpts[key], ch, device)
         eff[key] = {"params": params, "params_m": round(params / 1e6, 3), "fps": round(fps, 1)}
 
-        raw = torch.load(ckpts[key], map_location=device, weights_only=False)
-        models[key] = raw["model"].float().to(device).eval()
-
     # 2. Evaluasi Pixel-Level & Strata pada test set bersih
     rgb_img_dir = DATA_DIR / "pothrgbd_rgb/images/test"
-    rgbd_img_dir = DATA_DIR / "pothrgbd_rgbd/images/test"
     lbl_dir = DATA_DIR / "pothrgbd_rgb/labels/test"
+    used_encodings = sorted({enc for enc in encodings.values() if enc})
 
     strata_scores = {k: {"all": [], "shadow": [], "high_zero": []} for k in active_keys}
     sample_cache = []
@@ -213,14 +260,16 @@ def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict) -> dict:
         img_key = rec["key"]
         gt = rasterize_gt_mask(lbl_dir / f"{img_key}.txt", 480, 640)
         bgr = cv2.imread(str(rgb_img_dir / f"{img_key}.png"), cv2.IMREAD_COLOR)
-        rgbd = cv2.imread(str(rgbd_img_dir / f"{img_key}.png"), cv2.IMREAD_UNCHANGED)
 
         t_rgb = torch.from_numpy(bgr[:, :, ::-1].copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
-        t_rgbd = torch.from_numpy(rgbd.copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
+        t_rgbd = {}
+        for enc in used_encodings:
+            rgbd = cv2.imread(str(DATA_DIR / RGBD_DIRS[enc] / "images/test" / f"{img_key}.png"), cv2.IMREAD_UNCHANGED)
+            t_rgbd[enc] = torch.from_numpy(rgbd.copy()).permute(2, 0, 1).unsqueeze(0).float().to(device) / 255.0
 
         preds_clean = {}
         for key, _, _, ch, _, _ in active_specs:
-            inp = t_rgb if ch == 3 else t_rgbd
+            inp = t_rgb if ch == 3 else t_rgbd[encodings[key]]
             pred = infer_binary_mask(models[key], inp, conf=0.25)
             preds_clean[key] = pred
 
@@ -294,7 +343,7 @@ def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict) -> dict:
                     "recall_px": inter / gt_sum if gt_sum > 0 else 1.0,
                 })
 
-            t_corr = t_rgbd.clone()
+            t_corr = {}
             spike_mask = torch.from_numpy((rng.random((480, 640)) < rate * 0.45).astype(np.float32)).to(device)
             spike_vals = torch.from_numpy(rng.uniform(0.15, 1.0, (480, 640)).astype(np.float32)).to(device)
             zero_mask = torch.from_numpy((rng.random((480, 640)) >= rate * 0.45).astype(np.float32)).to(device)
@@ -306,11 +355,13 @@ def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict) -> dict:
                 bh = max(8, int((y2 - y1) * np.sqrt(rate) * 0.8))
                 bw = max(8, int((x2 - x1) * np.sqrt(rate) * 0.8))
                 zero_mask[max(0, cy - bh // 2):min(480, cy + bh // 2), max(0, cx - bw // 2):min(640, cx + bw // 2)] = 0.0
-            d_new = t_corr[0, 3] * (1.0 - spike_mask) + spike_vals * spike_mask
-            t_corr[0, 3] = d_new * zero_mask
+            for enc, t_clean in t_rgbd.items():
+                t_corr[enc] = t_clean.clone()
+                d_new = t_corr[enc][0, 3] * (1.0 - spike_mask) + spike_vals * spike_mask
+                t_corr[enc][0, 3] = d_new * zero_mask
 
             for k in rgbd_keys:
-                pm = infer_binary_mask(models[k], t_corr, conf=0.25)
+                pm = infer_binary_mask(models[k], t_corr[encodings[k]], conf=0.25)
                 inter = float((pm & gt).sum())
                 union = float((pm | gt).sum())
                 scores_m[k].append({
@@ -345,10 +396,11 @@ def evaluate_all(ckpts: dict[str, pathlib.Path], meta: dict) -> dict:
         "stress_test": stress_results,
         "stress_wilcoxon": stress_wilcoxon,
         "efficiency": eff,
+        "depth_encodings": encodings,
     }
 
 
-def make_ablation_figures(res: dict):
+def make_ablation_figures(res: dict, suffix: str = ""):
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.family"] = "Segoe UI"
     plt.rcParams["axes.edgecolor"] = "#D4D4D8"
@@ -416,7 +468,7 @@ def make_ablation_figures(res: dict):
     axes[1].spines["right"].set_visible(False)
 
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "ablation_fig1_yolo_comparison.png", dpi=300, bbox_inches="tight")
+    plt.savefig(FIG_DIR / f"ablation_fig1_yolo_comparison{suffix}.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
     # ---------------- FIG A2: Tangga Ablasi Komponen (Bersih vs 60% Basah) ----------------
@@ -457,7 +509,7 @@ def make_ablation_figures(res: dict):
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "ablation_fig2_component_ablation.png", dpi=300, bbox_inches="tight")
+    plt.savefig(FIG_DIR / f"ablation_fig2_component_ablation{suffix}.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
     # ---------------- FIG A3: Kurva Ketahanan Stress Test (M0, M1, M2, M3a, M4, M4_dd) ----------------
@@ -502,7 +554,7 @@ def make_ablation_figures(res: dict):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=8.8, bbox_to_anchor=(0.5, 1.04))
     plt.tight_layout(rect=[0, 0, 1, 0.91])
-    plt.savefig(FIG_DIR / "ablation_fig3_depth_dropout_stress.png", dpi=300, bbox_inches="tight")
+    plt.savefig(FIG_DIR / f"ablation_fig3_depth_dropout_stress{suffix}.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -513,18 +565,22 @@ def main():
     parser.add_argument("--only", type=str, default="", help="Daftar key dipisah koma, mis. B1,B2,M4_dd")
     parser.add_argument("--skip-train", action="store_true")
     parser.add_argument("--no-eval", action="store_true")
+    parser.add_argument("--depth-encoding", choices=DEPTH_ENCODINGS, default=DEFAULT_DEPTH_ENCODING,
+                        help="plane_residual_u8 (default, pothrgbd_rgbd_plane) atau abs_u8 (reproduksi ablasi lama)")
     args = parser.parse_args()
 
     only_keys = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
     meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+    suffix = RUN_SUFFIX[args.depth_encoding]
 
-    ckpts = train_all(epochs=args.epochs, batch=args.batch, only_keys=only_keys, skip_train=args.skip_train)
+    ckpts = train_all(epochs=args.epochs, batch=args.batch, only_keys=only_keys, skip_train=args.skip_train,
+                      depth_encoding=args.depth_encoding)
     if args.no_eval:
         return
-    res = evaluate_all(ckpts, meta)
-    make_ablation_figures(res)
+    res = evaluate_all(ckpts, meta, model_specs(args.depth_encoding))
+    make_ablation_figures(res, suffix)
 
-    out_json = METRICS_DIR / "ablation_metrics.json"
+    out_json = METRICS_DIR / f"ablation_metrics{suffix}.json"
     out_json.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(f"\n=== RINGKASAN ABLASI TERSIMPAN DI: {out_json} ===", flush=True)
     for k in res["models_order"]:

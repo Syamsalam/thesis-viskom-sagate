@@ -12,6 +12,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 from ultralytics.nn.tasks import SegmentationModel
 
+from depth_plane import ABS_MM_PER_LEVEL, PLANE_STEP_MM
+
+DEPTH_ENCODINGS = ("abs_u8", "plane_residual_u8")
+
 
 class GNConv(nn.Module):
     """Blok Konvolusi ringan dengan GroupNorm + SiLU (tahan missing-modality dropout)."""
@@ -392,6 +396,10 @@ class DualBranchYOLO26Seg(SegmentationModel):
       - "sa_gate_no_mvalid" : M3a (SA-Gate murni pada P3-P5, tanpa Depth Validity Mask M_valid)
       - "vg_no_sep"         : M3b (VG-SA-Gate P3-P5 tanpa tahap Feature Separation)
       - "vg_p3_only"        : M3c (VG-SA-Gate + M_valid hanya pada 1 skala P3)
+
+    depth_encoding:
+      - "abs_u8"            : kanal ke-4 = depth absolut 200..3000 mm (~11 mm/level), perilaku checkpoint lama
+      - "plane_residual_u8" : kanal ke-4 = selisih terhadap bidang jalan, 1 mm/level (depth_plane.py)
     """
 
     def __init__(
@@ -402,11 +410,16 @@ class DualBranchYOLO26Seg(SegmentationModel):
         verbose: bool = True,
         fusion_mode: str = "vg_sa_gate",
         depth_dropout_p: float = 0.0,
+        depth_encoding: str = "abs_u8",
     ):
         super().__init__(cfg=cfg, ch=3, nc=nc, verbose=verbose)
+        if depth_encoding not in DEPTH_ENCODINGS:
+            raise ValueError(f"depth_encoding tidak dikenal: {depth_encoding}")
         self.yaml["ch"] = ch
         self.fusion_mode = fusion_mode
         self.depth_dropout_p = float(depth_dropout_p)
+        self.depth_encoding = depth_encoding
+        self.depth_code_scale = PLANE_STEP_MM / ABS_MM_PER_LEVEL if depth_encoding == "plane_residual_u8" else 1.0
 
         c3 = self.model[4].cv2.conv.out_channels
         c4 = self.model[6].cv2.conv.out_channels
@@ -450,6 +463,18 @@ class DualBranchYOLO26Seg(SegmentationModel):
 
         self.last_m_valid: torch.Tensor | None = None
 
+    def _decode_depth(self, d_ch: torch.Tensor) -> torch.Tensor:
+        """Petakan kode plane_residual_u8 ke skala abs_u8 dengan mm per unit yang sama.
+
+        Kode k menjadi pseudo-depth 200 + (k - 1) * step mm sehingga ambang validitas, residual, dan
+        gradien di ValidityMaskExtractor/DepthEncoder tetap bermakna dalam milimeter.
+        """
+        if getattr(self, "depth_encoding", "abs_u8") != "plane_residual_u8":
+            return d_ch
+        valid = d_ch > 1e-3
+        equiv = (1.0 + (d_ch * 255.0 - 1.0).clamp(min=0.0) * self.depth_code_scale) / 255.0
+        return torch.where(valid, equiv, torch.zeros_like(d_ch))
+
     def _apply_depth_dropout(self, d_ch: torch.Tensor) -> torch.Tensor:
         """Augmentasi Random Depth-Dropout saat pelatihan:
         - ~43% dari p: full zero-depth dropout (simulasi kehilangan kedalaman total / genangan luas)
@@ -490,7 +515,7 @@ class DualBranchYOLO26Seg(SegmentationModel):
 
         if x.shape[1] >= 4:
             x_rgb = x[:, :3]
-            d_ch = x[:, 3:4]
+            d_ch = self._decode_depth(x[:, 3:4])
         else:
             x_rgb = x
             d_ch = torch.zeros_like(x[:, :1])

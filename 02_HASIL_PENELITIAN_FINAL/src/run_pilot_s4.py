@@ -40,13 +40,18 @@ from ultralytics.nn.tasks import SegmentationModel
 from ultralytics.utils import nms
 from ultralytics.utils.ops import process_mask
 
+from dataset_paths import DATA_DIR
 from vg_sa_gate_model import DualBranchYOLO26Seg
 
 ROOT = SRC_DIR.parents[1]
-DATA_DIR = ROOT / "03_DATASET_UTAMA"
 WEIGHTS_PT = (DATA_DIR / "weights/yolo26n-seg.pt").as_posix()
 RGB_YAML = (DATA_DIR / "pothrgbd_rgb/data.yaml").as_posix()
 RGBD_YAML = (DATA_DIR / "pothrgbd_rgbd/data.yaml").as_posix()
+# Folder RGB-D per encoding kanal depth (lihat depth_plane.py); checkpoint menyimpan encoding-nya sendiri.
+RGBD_DIRS = {"abs_u8": "pothrgbd_rgbd", "plane_residual_u8": "pothrgbd_rgbd_plane"}
+RGBD_YAMLS = {enc: (DATA_DIR / folder / "data.yaml").as_posix() for enc, folder in RGBD_DIRS.items()}
+DEFAULT_DEPTH_ENCODING = "plane_residual_u8"
+RUN_SUFFIX = {"abs_u8": "", "plane_residual_u8": "_plane"}
 META_PATH = DATA_DIR / "pothrgbd_meta.json"
 OUT_DIR = ROOT / "02_HASIL_PENELITIAN_FINAL"
 RUNS_DIR = OUT_DIR / "runs"

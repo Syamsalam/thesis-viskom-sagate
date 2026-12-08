@@ -1,0 +1,23 @@
+{
+  "model": "affine_offset",
+  "description": "Depth pada piksel RGB (x, y) diambil dari (x + dx, y + dy); dx/dy = c0 + c1*(x - cx) + c2*(y - cy)",
+  "fit_split": "train",
+  "fit_frames": 684,
+  "dataset": "..\\04_data\\pothrgbd_rgbd_plane",
+  "centre": [
+    320.0,
+    240.0
+  ],
+  "tiles_used": 16,
+  "dx": [
+    0.11423564454383618,
+    -0.0023687066825446275,
+    0.001294332114537039
+  ],
+  "dy": [
+    -0.05610639982463988,
+    0.00022222358548498506,
+    -0.000402946734792682
+  ],
+  "tile_residual_rms_px": 1.3280126150848717
+}

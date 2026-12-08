@@ -1,0 +1,1849 @@
+{
+  "source": "metrics/m4_target/per_image.csv (M0/M1/M4 pilot 30 epoch, 1 seed)",
+  "session_gap_minutes": 10,
+  "n_sessions_test": 6,
+  "noninferiority_margin": -0.01,
+  "bootstrap_iterations": 10000,
+  "comparisons": {
+    "M4_minus_M0": {
+      "all": {
+        "iou": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.002532267070495846,
+          "ci95_photo_bootstrap": [
+            -0.010816736952099094,
+            0.015986145333451284
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 79,
+          "ties": 0,
+          "losses": 68,
+          "p_sign_flip_per_photo": 0.7089,
+          "sd_diff": 0.08268289209869722,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.002732173208028574,
+          "ci95_photo_bootstrap": [
+            -0.008937969493440818,
+            0.015244077007681146
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 2,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 79,
+          "ties": 0,
+          "losses": 68,
+          "p_sign_flip_per_photo": 0.6828,
+          "sd_diff": 0.07490598355180059,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.00480023062018907,
+          "ci95_photo_bootstrap": [
+            -0.008134626809438647,
+            0.0204427177635265
+          ],
+          "session_mean_direction": {
+            "positive": 6,
+            "negative": 0,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 84,
+          "ties": 0,
+          "losses": 63,
+          "p_sign_flip_per_photo": 0.5803,
+          "sd_diff": 0.0901722723844936,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": -0.0023082378473556348,
+          "ci95_photo_bootstrap": [
+            -0.015527104186807032,
+            0.01091174256422912
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 78,
+          "ties": 0,
+          "losses": 69,
+          "p_sign_flip_per_photo": 0.7356,
+          "sd_diff": 0.08313971521650239,
+          "noninferior_at_margin": false
+        }
+      },
+      "dry_lit": {
+        "iou": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.01259847902053769,
+          "ci95_photo_bootstrap": [
+            -0.010595836312994225,
+            0.03583506932175158
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 1,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 41,
+          "ties": 0,
+          "losses": 32,
+          "p_sign_flip_per_photo": 0.3091,
+          "sd_diff": 0.10184048324419363,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.011719442413986644,
+          "ci95_photo_bootstrap": [
+            -0.009389182664478387,
+            0.035642194374539034
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 1,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 41,
+          "ties": 0,
+          "losses": 32,
+          "p_sign_flip_per_photo": 0.3321,
+          "sd_diff": 0.09723926817330607,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.01671042122906751,
+          "ci95_photo_bootstrap": [
+            -0.004840054781338141,
+            0.046366138937095416
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 1,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 41,
+          "ties": 0,
+          "losses": 32,
+          "p_sign_flip_per_photo": 0.227,
+          "sd_diff": 0.11358244526038211,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": -0.00010086393395879703,
+          "ci95_photo_bootstrap": [
+            -0.02168944904763319,
+            0.020234137246146512
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 44,
+          "ties": 0,
+          "losses": 29,
+          "p_sign_flip_per_photo": 0.9925,
+          "sd_diff": 0.09120242381474411,
+          "noninferior_at_margin": false
+        }
+      },
+      "uncertain": {
+        "iou": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.011761229500140054,
+          "ci95_photo_bootstrap": [
+            -0.025829224652998743,
+            0.0006186285395014911
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 23,
+          "ties": 0,
+          "losses": 27,
+          "p_sign_flip_per_photo": 0.0949,
+          "sd_diff": 0.048424720714314494,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.009168453106467255,
+          "ci95_photo_bootstrap": [
+            -0.020468269985055798,
+            0.0002621345453655822
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 23,
+          "ties": 0,
+          "losses": 27,
+          "p_sign_flip_per_photo": 0.0969,
+          "sd_diff": 0.03837290312261444,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.0032956603336278833,
+          "ci95_photo_bootstrap": [
+            -0.015160796724322145,
+            0.006922441166937774
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 33,
+          "ties": 0,
+          "losses": 17,
+          "p_sign_flip_per_photo": 0.588,
+          "sd_diff": 0.04027577551869628,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.012198811117440646,
+          "ci95_photo_bootstrap": [
+            -0.03433123509227171,
+            0.009472546495878902
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 21,
+          "ties": 0,
+          "losses": 29,
+          "p_sign_flip_per_photo": 0.2844,
+          "sd_diff": 0.07960732915910726,
+          "noninferior_at_margin": false
+        }
+      },
+      "wet": {
+        "iou": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.0020000402159192298,
+          "ci95_photo_bootstrap": [
+            -0.03954723995124989,
+            0.026294278066250378
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 12,
+          "ties": 0,
+          "losses": 8,
+          "p_sign_flip_per_photo": 0.9225,
+          "sd_diff": 0.07726472487069905,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.002048507152580997,
+          "ci95_photo_bootstrap": [
+            -0.02749818452814712,
+            0.016841833193112117
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 12,
+          "ties": 0,
+          "losses": 8,
+          "p_sign_flip_per_photo": 0.9062,
+          "sd_diff": 0.051881251059815316,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.018310505411071088,
+          "ci95_photo_bootstrap": [
+            -0.06312349283902505,
+            0.011846588036439011
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 8,
+          "ties": 0,
+          "losses": 12,
+          "p_sign_flip_per_photo": 0.5135,
+          "sd_diff": 0.09008705307261984,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": 0.009485376351368013,
+          "ci95_photo_bootstrap": [
+            -0.01687545720220338,
+            0.037496137178193875
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 10,
+          "ties": 0,
+          "losses": 10,
+          "p_sign_flip_per_photo": 0.53,
+          "sd_diff": 0.06372557050541697,
+          "noninferior_at_margin": false
+        }
+      },
+      "shadow": {
+        "iou": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.012384812954243873,
+          "ci95_photo_bootstrap": [
+            -0.0205737298566272,
+            0.05558359629348886
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 0.757,
+          "sd_diff": 0.03909771701957803,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.006688919469667691,
+          "ci95_photo_bootstrap": [
+            -0.01356342100392538,
+            0.0325103427677601
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 0.7525,
+          "sd_diff": 0.023536332332202262,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.0008802778473112246,
+          "ci95_photo_bootstrap": [
+            -0.006415504383679882,
+            0.00960785459645841
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 2,
+          "p_sign_flip_per_photo": 1.0,
+          "sd_diff": 0.008107066973219165,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.022381696709117882,
+          "ci95_photo_bootstrap": [
+            -0.051659217705919136,
+            0.10400094653843162
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 0.7427,
+          "sd_diff": 0.07810630614030485,
+          "noninferior_at_margin": false
+        }
+      },
+      "shadow_wet": {
+        "iou": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.04346213132629351,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.025436205325155115,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.014125442806747657,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.021140042335032305,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        }
+      }
+    },
+    "M4_minus_M1": {
+      "all": {
+        "iou": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.008505492894466954,
+          "ci95_photo_bootstrap": [
+            -0.004500835693403013,
+            0.021704057328961943
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 76,
+          "ties": 0,
+          "losses": 71,
+          "p_sign_flip_per_photo": 0.2126,
+          "sd_diff": 0.08165217673546958,
+          "noninferior_at_margin": true
+        },
+        "dice": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.007505715443136328,
+          "ci95_photo_bootstrap": [
+            -0.00238547317807283,
+            0.018237618422070775
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 76,
+          "ties": 0,
+          "losses": 71,
+          "p_sign_flip_per_photo": 0.1621,
+          "sd_diff": 0.06401495293835079,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.014708055581308476,
+          "ci95_photo_bootstrap": [
+            -3.0181359680438988e-05,
+            0.033385218918262266
+          ],
+          "session_mean_direction": {
+            "positive": 6,
+            "negative": 0,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 84,
+          "ties": 0,
+          "losses": 63,
+          "p_sign_flip_per_photo": 0.0786,
+          "sd_diff": 0.10459467535455733,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": -0.0081990843784075,
+          "ci95_photo_bootstrap": [
+            -0.020781261055777708,
+            0.004054612677590426
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 4,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 70,
+          "ties": 0,
+          "losses": 77,
+          "p_sign_flip_per_photo": 0.2135,
+          "sd_diff": 0.07813802379747671,
+          "noninferior_at_margin": false
+        }
+      },
+      "dry_lit": {
+        "iou": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.016242227081075155,
+          "ci95_photo_bootstrap": [
+            -0.006874980553651201,
+            0.039856264003223646
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 40,
+          "ties": 0,
+          "losses": 33,
+          "p_sign_flip_per_photo": 0.186,
+          "sd_diff": 0.10210767862481869,
+          "noninferior_at_margin": true
+        },
+        "dice": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.014616941718502986,
+          "ci95_photo_bootstrap": [
+            -0.003266625658450692,
+            0.03432997057558179
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 40,
+          "ties": 0,
+          "losses": 33,
+          "p_sign_flip_per_photo": 0.139,
+          "sd_diff": 0.08236782327016322,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.029943083119227557,
+          "ci95_photo_bootstrap": [
+            0.0044105016313581305,
+            0.06511260551306912
+          ],
+          "session_mean_direction": {
+            "positive": 5,
+            "negative": 0,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 43,
+          "ties": 0,
+          "losses": 30,
+          "p_sign_flip_per_photo": 0.0252,
+          "sd_diff": 0.13606077131554092,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": -0.01223139699768365,
+          "ci95_photo_bootstrap": [
+            -0.03136719471701826,
+            0.005297581849735726
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 34,
+          "ties": 0,
+          "losses": 39,
+          "p_sign_flip_per_photo": 0.2059,
+          "sd_diff": 0.08163172745031645,
+          "noninferior_at_margin": false
+        }
+      },
+      "uncertain": {
+        "iou": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": 0.00046667129986693536,
+          "ci95_photo_bootstrap": [
+            -0.011895582673770368,
+            0.013474570749136692
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 24,
+          "ties": 0,
+          "losses": 26,
+          "p_sign_flip_per_photo": 0.9395,
+          "sd_diff": 0.0462418933950504,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": 0.000549905631094052,
+          "ci95_photo_bootstrap": [
+            -0.007563493989780426,
+            0.009528278667920104
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 24,
+          "ties": 0,
+          "losses": 26,
+          "p_sign_flip_per_photo": 0.9052,
+          "sd_diff": 0.030969581467715234,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.0005289894016003705,
+          "ci95_photo_bootstrap": [
+            -0.012702100575762494,
+            0.012861109656736237
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 26,
+          "ties": 0,
+          "losses": 24,
+          "p_sign_flip_per_photo": 0.9426,
+          "sd_diff": 0.04658233113487258,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.0012232537608047429,
+          "ci95_photo_bootstrap": [
+            -0.023278053582324786,
+            0.020230548206534728
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 4,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 26,
+          "ties": 0,
+          "losses": 24,
+          "p_sign_flip_per_photo": 0.9139,
+          "sd_diff": 0.07979829259406568,
+          "noninferior_at_margin": false
+        }
+      },
+      "wet": {
+        "iou": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": 0.0023916482664360916,
+          "ci95_photo_bootstrap": [
+            -0.03207896448999373,
+            0.0315068632373606
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 11,
+          "ties": 0,
+          "losses": 9,
+          "p_sign_flip_per_photo": 0.8817,
+          "sd_diff": 0.07452773324031883,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": 0.0007680167501563362,
+          "ci95_photo_bootstrap": [
+            -0.02354245593050763,
+            0.022436244908866126
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 11,
+          "ties": 0,
+          "losses": 9,
+          "p_sign_flip_per_photo": 0.9399,
+          "sd_diff": 0.05335726655464014,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.0019499001040598207,
+          "ci95_photo_bootstrap": [
+            -0.03872894584440972,
+            0.029018593463634713
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 12,
+          "ties": 0,
+          "losses": 8,
+          "p_sign_flip_per_photo": 0.9084,
+          "sd_diff": 0.08047331332227901,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.0001672675823602525,
+          "ci95_photo_bootstrap": [
+            -0.021819728292450716,
+            0.02296037536408337
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 9,
+          "ties": 0,
+          "losses": 11,
+          "p_sign_flip_per_photo": 0.9875,
+          "sd_diff": 0.052126215106247285,
+          "noninferior_at_margin": false
+        }
+      },
+      "shadow": {
+        "iou": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.0006334805097973906,
+          "ci95_photo_bootstrap": [
+            -0.04104219947626431,
+            0.043671152416631664
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 2,
+          "p_sign_flip_per_photo": 1.0,
+          "sd_diff": 0.0423730959893963,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": -0.0005826481308285706,
+          "ci95_photo_bootstrap": [
+            -0.02674500137003577,
+            0.02537690762374112
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 2,
+          "p_sign_flip_per_photo": 0.7537,
+          "sd_diff": 0.026061546278064958,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.0023659096109676834,
+          "ci95_photo_bootstrap": [
+            -0.001403860616695951,
+            0.004318859213371495
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 0.5007,
+          "sd_diff": 0.0032654262281728115,
+          "noninferior_at_margin": true
+        },
+        "bf1": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": -0.012042489168770256,
+          "ci95_photo_bootstrap": [
+            -0.04189967296749794,
+            0.014179687871431423
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 2,
+          "p_sign_flip_per_photo": 0.7442,
+          "sd_diff": 0.028215840119099916,
+          "noninferior_at_margin": false
+        }
+      },
+      "shadow_wet": {
+        "iou": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": -0.008442093283304697,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 0,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": -0.004804247475021395,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 0,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.03458884607704649,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": -0.2117379156012431,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 0,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        }
+      }
+    },
+    "M1_minus_M0": {
+      "all": {
+        "iou": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": -0.005973225823971109,
+          "ci95_photo_bootstrap": [
+            -0.021569664538923273,
+            0.009086166798726779
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 71,
+          "ties": 0,
+          "losses": 76,
+          "p_sign_flip_per_photo": 0.4676,
+          "sd_diff": 0.0973248245085447,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": -0.004773542235107753,
+          "ci95_photo_bootstrap": [
+            -0.02116656950958013,
+            0.010042350119753456
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 3,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 71,
+          "ties": 0,
+          "losses": 76,
+          "p_sign_flip_per_photo": 0.5657,
+          "sd_diff": 0.09598347021702922,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": -0.009907824961119404,
+          "ci95_photo_bootstrap": [
+            -0.028785348182268734,
+            0.008591014221348187
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 4,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 73,
+          "ties": 0,
+          "losses": 74,
+          "p_sign_flip_per_photo": 0.329,
+          "sd_diff": 0.11653106372855691,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 147,
+          "sessions": 6,
+          "mean_diff": 0.005890846531051863,
+          "ci95_photo_bootstrap": [
+            -0.008201178282033154,
+            0.019271020779546955
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 2,
+            "sizes": [
+              29,
+              4,
+              3,
+              63,
+              13,
+              35
+            ]
+          },
+          "wins": 86,
+          "ties": 0,
+          "losses": 61,
+          "p_sign_flip_per_photo": 0.403,
+          "sd_diff": 0.08502833890823248,
+          "noninferior_at_margin": true
+        }
+      },
+      "dry_lit": {
+        "iou": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": -0.003643748060537461,
+          "ci95_photo_bootstrap": [
+            -0.03501146643236263,
+            0.024033108648333076
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 36,
+          "ties": 0,
+          "losses": 37,
+          "p_sign_flip_per_photo": 0.8228,
+          "sd_diff": 0.12998928278957142,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": -0.002897499304516342,
+          "ci95_photo_bootstrap": [
+            -0.034079043769245816,
+            0.025857027987290858
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 36,
+          "ties": 0,
+          "losses": 37,
+          "p_sign_flip_per_photo": 0.8563,
+          "sd_diff": 0.13183190754420385,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": -0.013232661890160044,
+          "ci95_photo_bootstrap": [
+            -0.050421585350118835,
+            0.023523487222666353
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 4,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 36,
+          "ties": 0,
+          "losses": 37,
+          "p_sign_flip_per_photo": 0.4996,
+          "sd_diff": 0.15978096032646602,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 73,
+          "sessions": 5,
+          "mean_diff": 0.012130533063724849,
+          "ci95_photo_bootstrap": [
+            -0.010357214535472285,
+            0.03258134080846529
+          ],
+          "session_mean_direction": {
+            "positive": 4,
+            "negative": 1,
+            "sizes": [
+              10,
+              4,
+              26,
+              4,
+              29
+            ]
+          },
+          "wins": 45,
+          "ties": 0,
+          "losses": 28,
+          "p_sign_flip_per_photo": 0.2698,
+          "sd_diff": 0.09337338877644376,
+          "noninferior_at_margin": false
+        }
+      },
+      "uncertain": {
+        "iou": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.01222790080000699,
+          "ci95_photo_bootstrap": [
+            -0.02614464384927873,
+            -0.0002249760159760547
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 21,
+          "ties": 0,
+          "losses": 29,
+          "p_sign_flip_per_photo": 0.0761,
+          "sd_diff": 0.047832076503676414,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.009718358737561307,
+          "ci95_photo_bootstrap": [
+            -0.020933327853651287,
+            -0.0005607269404390818
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 21,
+          "ties": 0,
+          "losses": 29,
+          "p_sign_flip_per_photo": 0.0638,
+          "sd_diff": 0.03678166176081894,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.002766670932027513,
+          "ci95_photo_bootstrap": [
+            -0.015409475432864807,
+            0.008322561173551079
+          ],
+          "session_mean_direction": {
+            "positive": 2,
+            "negative": 3,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 26,
+          "ties": 0,
+          "losses": 24,
+          "p_sign_flip_per_photo": 0.6712,
+          "sd_diff": 0.04333794532675658,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 50,
+          "sessions": 5,
+          "mean_diff": -0.010975557356635903,
+          "ci95_photo_bootstrap": [
+            -0.033362714480327606,
+            0.010378231225104097
+          ],
+          "session_mean_direction": {
+            "positive": 3,
+            "negative": 2,
+            "sizes": [
+              10,
+              3,
+              25,
+              6,
+              6
+            ]
+          },
+          "wins": 26,
+          "ties": 0,
+          "losses": 24,
+          "p_sign_flip_per_photo": 0.3267,
+          "sd_diff": 0.07854983970752666,
+          "noninferior_at_margin": false
+        }
+      },
+      "wet": {
+        "iou": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.004391688482355322,
+          "ci95_photo_bootstrap": [
+            -0.02631956169410671,
+            0.01628705858055719
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 10,
+          "ties": 0,
+          "losses": 10,
+          "p_sign_flip_per_photo": 0.7158,
+          "sd_diff": 0.04993340837784652,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.0028165239027373333,
+          "ci95_photo_bootstrap": [
+            -0.018668719606002804,
+            0.011374515471191794
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 10,
+          "ties": 0,
+          "losses": 10,
+          "p_sign_flip_per_photo": 0.7544,
+          "sd_diff": 0.035659590626291565,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": -0.016360605307011267,
+          "ci95_photo_bootstrap": [
+            -0.038945252740383206,
+            0.004076099648975651
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 2,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 9,
+          "ties": 0,
+          "losses": 11,
+          "p_sign_flip_per_photo": 0.1684,
+          "sd_diff": 0.05014175390598814,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 20,
+          "sessions": 2,
+          "mean_diff": 0.009652643933728267,
+          "ci95_photo_bootstrap": [
+            -0.01178781149192721,
+            0.03057884800464113
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 1,
+            "sizes": [
+              9,
+              11
+            ]
+          },
+          "wins": 12,
+          "ties": 0,
+          "losses": 8,
+          "p_sign_flip_per_photo": 0.3943,
+          "sd_diff": 0.05079364816993302,
+          "noninferior_at_margin": false
+        }
+      },
+      "shadow": {
+        "iou": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.011751332444446483,
+          "ci95_photo_bootstrap": [
+            0.0028730838368451472,
+            0.02046846961963711
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 3,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": 0.2516,
+          "sd_diff": 0.008798799229528961,
+          "noninferior_at_margin": true
+        },
+        "dice": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.007271567600496261,
+          "ci95_photo_bootstrap": [
+            0.0014996872913594084,
+            0.01318158036611039
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 3,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": 0.2461,
+          "sd_diff": 0.00584217141858471,
+          "noninferior_at_margin": true
+        },
+        "recall_px": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": -0.0014856317636564587,
+          "ci95_photo_bootstrap": [
+            -0.010598234619907387,
+            0.005288995383086914
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 1.0,
+          "sd_diff": 0.008197598252274632,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 3,
+          "sessions": 1,
+          "mean_diff": 0.03442418587788814,
+          "ci95_photo_bootstrap": [
+            -0.009759544738421194,
+            0.08982125866700019
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              3
+            ]
+          },
+          "wins": 2,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": 0.5033,
+          "sd_diff": 0.05072857561306609,
+          "noninferior_at_margin": true
+        }
+      },
+      "shadow_wet": {
+        "iou": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.051904224609598204,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "dice": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.03024045280017651,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "recall_px": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": -0.02046340327029883,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 0,
+            "negative": 1,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 0,
+          "ties": 0,
+          "losses": 1,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        },
+        "bf1": {
+          "n": 1,
+          "sessions": 1,
+          "mean_diff": 0.23287795793627541,
+          "ci95_photo_bootstrap": [
+            null,
+            null
+          ],
+          "session_mean_direction": {
+            "positive": 1,
+            "negative": 0,
+            "sizes": [
+              1
+            ]
+          },
+          "wins": 1,
+          "ties": 0,
+          "losses": 0,
+          "p_sign_flip_per_photo": null,
+          "sd_diff": null,
+          "noninferior_at_margin": false
+        }
+      }
+    }
+  },
+  "mechanism": {
+    "spearman_frame_zero_vs_M4_minus_M0_iou": -0.037695789163499534,
+    "spearman_pothole_invalid_vs_M4_minus_M0_iou": 0.05697814112686911,
+    "pothole_invalid_pct_median": 0.0,
+    "photos_with_pothole_invalid_ge_5pct": 21,
+    "high_zero_ge_12pct": {
+      "n": 35,
+      "mean_M4_minus_M0_iou": 0.0031465764665289117
+    },
+    "low_zero_lt_12pct": {
+      "n": 112,
+      "mean_M4_minus_M0_iou": 0.002340295384235513
+    }
+  },
+  "sample_size": {
+    "all": {
+      "sd_paired_iou_diff": 0.08268289209869722,
+      "n_current": 147,
+      "mde_iou_80pct_power_current_n": 0.019105605022676244,
+      "n_needed_for_delta": {
+        "0.01": 537,
+        "0.02": 135,
+        "0.03": 60
+      }
+    },
+    "wet": {
+      "sd_paired_iou_diff": 0.07726472487069905,
+      "n_current": 20,
+      "mde_iou_80pct_power_current_n": 0.04840275349520266,
+      "n_needed_for_delta": {
+        "0.01": 469,
+        "0.02": 118,
+        "0.03": 53
+      }
+    },
+    "dry_lit": {
+      "sd_paired_iou_diff": 0.10184048324419363,
+      "n_current": 73,
+      "mde_iou_80pct_power_current_n": 0.03339356802202347,
+      "n_needed_for_delta": {
+        "0.01": 815,
+        "0.02": 204,
+        "0.03": 91
+      }
+    }
+  }
+}

@@ -8,20 +8,17 @@ untuk pilot experiment:
 
 import collections
 import json
-import pathlib
 import shutil
 import cv2
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "03_DATASET_UTAMA"
+from dataset_paths import DATA_DIR, ROOT
+from depth_plane import D_MAX_MM, D_MIN_MM
+
 RAW_ROOT = DATA_DIR / "PothRGBD_raw"
 RGB_ROOT = DATA_DIR / "pothrgbd_rgb"
 RGBD_ROOT = DATA_DIR / "pothrgbd_rgbd"
 META_PATH = DATA_DIR / "pothrgbd_meta.json"
-
-D_MIN_MM = 200.0
-D_MAX_MM = 3000.0
 
 
 def encode_depth_u8(depth_mm: np.ndarray) -> np.ndarray:
