@@ -3,6 +3,8 @@
 **Judul:** *Penambahan Separation-and-Aggregation Gate pada YOLO26-seg untuk Segmentasi Lubang Jalan RGB-D pada Kondisi Bayangan dan Permukaan Basah*  
 *(Adding a Separation-and-Aggregation Gate to YOLO26-seg for RGB-D Pothole Segmentation under Shadow and Wet-Surface Conditions)*
 
+**Bahan bimbingan hasil, 8 Desember 2026:** [PowerPoint yang dapat disunting](01_PRESENTASI_DAN_PANDUAN/Bimbingan_Tesis_Hasil_PothRGBD_2026-12-08.pptx) · [Pratinjau PDF](01_PRESENTASI_DAN_PANDUAN/Bimbingan_Tesis_Hasil_PothRGBD_2026-12-08.pdf). Terdapat 15 slide utama dan 2 lampiran. Hasil uji utama memakai 147 foto dengan 156 instance pada anotasi v2; ablasi historis ditandai terpisah. [Generator](01_PRESENTASI_DAN_PANDUAN/skrip_generator/buat_ppt_bimbingan_hasil.py) membaca artefak eksperimen dan memverifikasi mask serta kontrol gate tanpa melatih ulang.
+
 ---
 
 ## Struktur Proyek
@@ -56,6 +58,7 @@ thesis-viskom-sagate/
 **Lokasi dataset.** Semua skrip mencari folder dataset (yang berisi `pothrgbd_meta.json`) secara otomatis lewat `dataset_paths.py`, dengan urutan:
 (1) variabel lingkungan `POTHRGBD_DATA_DIR`, (2) `03_DATASET_UTAMA/` di root proyek, (3) `../04_data/` di samping folder proyek (lokasi di Google Drive saat ini).
 Berkas `data.yaml` tidak memakai `path:` absolut, sehingga Ultralytics membaca `images/...` relatif terhadap folder `data.yaml`.
+Jika `04_data/` ada **di dalam** repositori, jalankan `export POTHRGBD_DATA_DIR="$PWD/04_data"` dari root sebelum menjalankan skrip.
 
 ---
 
@@ -118,6 +121,31 @@ python 02_HASIL_PENELITIAN_FINAL/src/run_tuning_m4v2.py --epochs 100 --tag e100 
 # 9. Ulang ablasi RGB-D (M1–M4_dd dilatih ulang dengan akhiran _plane; B1, B2, M0 dipakai ulang)
 #    Hasil: metrics/ablation_metrics_plane.json & figures/ablation_fig*_plane.png
 python 02_HASIL_PENELITIAN_FINAL/src/run_ablation_s4.py --epochs 30
+
+# 10. Uji berpasangan checkpoint M4_v2 plane vs M0_rgb_v2_e100: 147 ID yang sama, per kondisi visual
+python 02_HASIL_PENELITIAN_FINAL/src/evaluate_m4v2_test.py --m4-run M4_v2_vg_sa_gate_e100_cpu_20261208_plane --out 02_HASIL_PENELITIAN_FINAL/metrics/uji_m4v2_plane_vs_m0v2_e100
 ```
 
+Training dan validasi M4_v2 memakai GPU 0 jika CUDA tersedia, atau CPU jika tidak. Untuk memulai dari epoch 1 dengan bobot pra-latih YOLO26n-seg, gunakan `--tag` baru pada contoh 8 dan jangan berikan `--init-rgb-ckpt`. Tambahkan `--no-eval` jika hanya ingin training dan validasi per epoch, tanpa evaluasi perbandingan pada split test.
+
+Contoh 10 tidak melatih ulang. Evaluator memverifikasi kesamaan piksel RGB dan poligon, lalu menghitung ulang mask mAP per kondisi dan selisih IoU per foto. Jika manifest kondisi asli tidak tersedia, evaluator memverifikasi dan memakai salinan label visual di `metrics/m4_target/per_image.csv`, bukan skor historisnya. CSV hasil memakai fraksi 0–1; selisih adalah M4_v2 dikurangi M0.
+
 Checkpoint menyimpan atribut `depth_encoding` (termasuk M1 early fusion); checkpoint lama otomatis dibaca sebagai `abs_u8`, dan evaluasi memilih dataset sesuai encoding tiap model.
+
+### Anotasi instance v2: satu lubang fisik, bukan satu lobus genangan
+
+Anotasi mengikuti bibir kerusakan jalan. Gundukan di dalam satu lubang tidak otomatis berarti dua instance; sebaliknya dua bibir yang terpisah jangan digabung hanya karena berdekatan. Batas air, bayangan, nilai depth, dan prediksi model bukan batas anotasi. Bila batas fisik belum jelas, tandai untuk tinjauan tanpa prediksi; jangan lakukan penggabungan otomatis. Untuk keputusan berikutnya, dua penilai mengisi lembar terpisah, mencatat jumlah fisik dan kontur, lalu menyelesaikan perbedaan sebelum merilis versi baru.
+
+Pada [revisi v2](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/keputusan.json), hanya ID test `20250305_121509` yang kontur barunya telah disetujui peneliti. Label train/val, split, citra dan kondisi visual tidak berubah. [Pratinjau yang disetujui](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/20250305_121509_usulan.png) dibuat tanpa mask prediksi; karena kasus ini ditemukan sesudah evaluasi lama, hasil revisi bukan uji eksternal baru.
+
+Tersedia [977 label YOLO v2 dan audit per ID](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/label_kanonis_v2.zip). Sebanyak [408 salinan label latih RGB yang hilang](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/pemulihan_label_rgb.csv) dipulihkan persis dari raw; ini bukan 408 anotasi fisik baru. Untuk 51 foto multipoligon lain, gunakan [galeri tanpa prediksi](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/tinjauan_51_foto.pdf) dan [lembar penilaian](02_HASIL_PENELITIAN_FINAL/metrics/review_anotasi_v2/lembar_review_51.csv). Pada [evaluasi v2](02_HASIL_PENELITIAN_FINAL/metrics/uji_m4v2_plane_vs_m0v2_e100_anotasi_v2/per_kondisi.csv), 147 foto uji yang sama berisi 156 instance, bukan 157; skor lama tetap tersedia dalam arsip v1.
+
+```bash
+# Gunakan lokasi data asli Anda. Semua PNG dan label raw harus tersedia.
+python 02_HASIL_PENELITIAN_FINAL/src/prepare_anotasi_v2.py --data-dir "$PWD/04_data"
+POTHRGBD_DATA_DIR="$PWD/04_data/anotasi_v2" python 02_HASIL_PENELITIAN_FINAL/src/evaluate_m4v2_test.py \
+    --m4-run M4_v2_vg_sa_gate_e100_cpu_20261208_plane \
+    --out 02_HASIL_PENELITIAN_FINAL/metrics/uji_m4v2_plane_vs_m0v2_e100_anotasi_v2
+```
+
+Folder `anotasi_v2` merupakan view lokal: tiga modalitas memakai satu set label kanonis dan tautan ke PNG asli, tanpa cache `.npy`/label lama. Salinan label siap-model yang hilang dipulihkan dari raw di dalam view dan dilaporkan; salinan yang bertentangan dengan raw menghentikan proses. Jangan memindahkan view terpisah dari sumber atau menjalankan penyiapan raw di dalamnya. `plane_meta.json` tetap metadata pembuatan input asli (statistik ROI historisnya bukan pengukuran ulang v2). Untuk mereproduksi v1, gunakan akar data asli, bukan `anotasi_v2`.

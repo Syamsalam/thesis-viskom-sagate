@@ -1,0 +1,30 @@
+{
+  "revision": "pothrgbd-instance-v2",
+  "tanggal": "2026-12-08",
+  "definisi": "Satu instance adalah satu lubang fisik dengan bibir kerusakan yang sama. Gundukan di dalam lubang tidak otomatis memecah instance. Batas air dan bayangan bukan pengganti bibir lubang.",
+  "ruang_lingkup": "Hanya kontur yang disetujui peneliti yang berubah. Kelas, ID, split, label kondisi visual, RGB, dan depth tetap. Kasus ini ditinjau setelah hasil uji v1 diketahui, bukan test independen baru.",
+  "split_sha256_before": {
+    "train": "d2ab1799465c346a6ae7662cb06c6b131079e894688afc00d4d001e200ddf3a4",
+    "val": "f0be496735f38589dc0b58e8312f13f732e3418527f4dca80377818398931169",
+    "test": "5aebc509d59dc5592cc2de2d69e219ff9c6356b48b8a0a98c6487a14cd992a86"
+  },
+  "split_sha256_after": {
+    "train": "d2ab1799465c346a6ae7662cb06c6b131079e894688afc00d4d001e200ddf3a4",
+    "val": "f0be496735f38589dc0b58e8312f13f732e3418527f4dca80377818398931169",
+    "test": "bd4ff2fb523a25e62be682ce16bc99b59dfffa959d2b8442746c2184c703fd5e"
+  },
+  "changes": {
+    "20250305_121509": {
+      "split": "test",
+      "before": 2,
+      "after": 1,
+      "before_sha256": "d8aa82f339065b02e9a9ab47912c7b1da8d2db4148b3ca9f24847e912ce968db",
+      "after_sha256": "fe967acf55972671ee08cd00ca6e3921613447e469dd7bcd6d87794eb6e670d0",
+      "rgb_bgr_sha256": "d0658d1c5fb00958356710c5a234b5189da9d71c0e28c9478d4916efc96807c1",
+      "mask_before_px": 67181,
+      "mask_after_px": 69245,
+      "preview": "20250305_121509_usulan.png",
+      "keputusan": "Peneliti mengonfirmasi satu lubang fisik dengan gundukan di tengah dan menyetujui kontur hijau pada panel kanan. Seluruh area lama dipertahankan dan 2064 piksel penghubung ditambahkan. Tidak memakai mask prediksi untuk menggambar kontur."
+    }
+  }
+}

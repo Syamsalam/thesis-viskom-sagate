@@ -296,9 +296,13 @@ def predict_test_frame(model, name, key, device):
 
 
 def pixel_score(model, name, key, device):
+    _, truth, pred = predict_test_frame(model, name, key, device)
+    return mask_scores(truth, pred)
+
+
+def mask_scores(truth, pred):
     from run_pilot_s4 import boundary_f1
 
-    _, truth, pred = predict_test_frame(model, name, key, device)
     inter = int((pred & truth).sum())
     gt_px, pred_px = int(truth.sum()), int(pred.sum())
     union = gt_px + pred_px - inter
